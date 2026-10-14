@@ -2,8 +2,8 @@
 
 Call Claude models from Codex chat with one command. `/claude` enters Claude
 mode: Codex should keep routing your turns to Claude until you say to stop. Say
-nothing extra and a conservative router keeps Fable unless a smaller model is
-obviously right; name a model to override. Keeps a conversation going across
+nothing extra and a conservative router keeps Opus unless a smaller model is
+obviously right; Fable runs only when you name it. Keeps a conversation going across
 calls, and reads your repo only when you say so. Uses your existing Claude Code
 CLI login — **no API key**.
 
@@ -79,7 +79,7 @@ codex plugin marketplace upgrade    # refresh to latest from GitHub
 ## Usage
 
 ```text
-/claude <prompt>                     auto: conservative router; fable unless obviously smaller
+/claude <prompt>                     auto: conservative router; opus unless obviously smaller
 /claude opus <prompt>                leading word picks the model (no routing)
 /claude sonnet low <prompt>          model + effort, any order
 /claude repo <prompt>                Claude may read the repo (read-only) this call
@@ -109,16 +109,16 @@ conversation instruction.
 
 ## Auto-routing
 
-With no model word, a fast haiku call reads your prompt, keeps `fable` as the
+With no model word, a fast haiku call reads your prompt, keeps `opus` as the
 default, and chooses a smaller model only when that is obvious from the prompt.
-Trivial lookups may land on `haiku`, clearly routine work may land on `sonnet`,
-and bounded careful analysis may land on `opus`; ambiguous, open-ended,
-architectural, or hard reasoning stays on `fable`. When you haven't named an
+Trivial lookups may land on `haiku` and clearly routine work on `sonnet`;
+ambiguous, open-ended, architectural, or hard reasoning stays on `opus`. The
+router never picks `fable`, which uses a lot of usage: name it to use it. When you haven't named an
 effort anywhere, the routed model brings a matching one (`haiku → low`,
-`sonnet → high`, `opus`/`fable → xhigh`); an effort you name, set in env, or
+`sonnet → high`, `opus → xhigh`); an effort you name, set in env, or
 pin in config always wins. The
 decision is echoed as `[claude] auto-router → <model> <effort>` so it's never a
-mystery. If routing fails, the call falls back to `fable xhigh`. Naming a model
+mystery. If routing fails, the call falls back to `opus xhigh`. Naming a model
 skips the router entirely.
 
 ## Memory

@@ -191,3 +191,10 @@ compat-endpoint fidelity with Codex's agentic tool loop is unproven until tested
   post-commit hook (documented in README) runs it automatically when skills/
   or manifests change. Other machines: git-source marketplace +
   `codex plugin marketplace upgrade`.
+
+## Amendments (v0.5)
+
+- **Router defaults to Opus; Fable is never routed.** Fable uses a lot of usage, so
+  the router's default and fallback are `opus xhigh`, the trivia lane is
+  `opus-lite` (opus at low effort), and `fable` runs only when the user names it
+  (per call or via `use fable`). Supersedes the v0.3 Fable default.

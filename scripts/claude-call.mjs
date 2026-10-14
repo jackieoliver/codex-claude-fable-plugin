@@ -10,15 +10,16 @@ import { homedir } from "node:os";
 import path from "node:path";
 
 const MODEL_ALIASES = ["auto", "fable", "opus", "sonnet", "haiku"];
-const ROUTABLE_MODELS = ["haiku", "sonnet", "opus", "fable", "fable-lite"];
+const ROUTABLE_MODELS = ["haiku", "sonnet", "opus", "opus-lite"];
 const EFFORTS = ["low", "medium", "high", "xhigh", "max"];
 const MODIFIERS = new Set(["new", "repo"]);
 const SUBCOMMANDS = new Set(["models", "use", "config", "on", "start", "stop", "off", "codex"]);
 const BUILT_IN_DEFAULTS = { model: "auto", effort: "xhigh" };
-const ROUTER_FALLBACK = { model: "fable", effort: "xhigh" };
+// Fable is never routed: it uses a lot of usage, so it runs only when the user names it.
+const ROUTER_FALLBACK = { model: "opus", effort: "xhigh" };
 // When the router picked the model AND the user named no effort anywhere,
 // the routed model brings a matching effort (a named effort always wins).
-const ROUTED_EFFORT = { haiku: "low", sonnet: "high", opus: "xhigh", fable: "xhigh", "fable-lite": "low" };
+const ROUTED_EFFORT = { haiku: "low", sonnet: "high", opus: "xhigh", "opus-lite": "low" };
 const READ_ONLY_TOOLS = ["Read", "Grep", "Glob"];
 const STATE_DIR = ".codex-claude";
 const SESSION_WARN_DAYS = 7;
@@ -228,16 +229,15 @@ function routerInstruction(prompt) {
   return [
     "Pick which Claude model should answer the user's prompt below.",
     "Reply with EXACTLY one word on one line: MODEL",
-    "Default to fable. Only choose a smaller model when the prompt is obviously suited to it.",
-    "If there is any ambiguity, uncertainty, hidden complexity, or open-ended reasoning, choose fable.",
+    "Default to opus. Only choose a smaller model when the prompt is obviously suited to it.",
+    "If there is any ambiguity, uncertainty, hidden complexity, or open-ended reasoning, choose opus.",
     "MODEL choices: haiku = trivial lookups, quick facts, tiny snippets;",
     "sonnet = clearly routine coding and writing questions, summaries;",
-    "opus = bounded complex debugging, careful analysis, code review;",
-    "fable = default, hardest reasoning, architecture, deep open-ended thinking;",
-    "fable-lite = trivial questions about the assistant itself.",
+    "opus = default: complex debugging, careful analysis, code review, architecture, hard reasoning;",
+    "opus-lite = trivial questions about the assistant itself.",
     "ABSOLUTE RULE: if the prompt asks about the assistant itself (its model, identity,",
-    "version, capabilities, or configuration), you MUST reply fable-lite (if trivial) or",
-    "fable (if complex) — NEVER haiku, sonnet, or opus, because the answer depends on",
+    "version, capabilities, or configuration), you MUST reply opus-lite (if trivial) or",
+    "opus (if complex) — NEVER haiku or sonnet, because the answer depends on",
     "which model answers.",
     "",
     `User prompt: ${prompt}`,
@@ -378,8 +378,8 @@ async function commandAsk(paths, parsed) {
 
   if (model.value === "auto" && !parsed.dryRun) {
     const routed = await routeModel(parsed.prompt);
-    // fable-lite = fable answering trivia (e.g. identity checks): right model, small effort.
-    model = { value: routed.model === "fable-lite" ? "fable" : routed.model, source: routed.source };
+    // opus-lite = opus answering trivia (e.g. identity checks): right model, small effort.
+    model = { value: routed.model === "opus-lite" ? "opus" : routed.model, source: routed.source };
     if (effort.source === "built-in") {
       effort = { value: ROUTED_EFFORT[routed.model] || BUILT_IN_DEFAULTS.effort, source: routed.source };
     }

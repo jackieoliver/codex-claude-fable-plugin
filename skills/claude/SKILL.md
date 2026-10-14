@@ -51,7 +51,7 @@ substitute your own answer.
 ## Grammar (owned by the wrapper — for your awareness only)
 
 ```text
-/claude <prompt>                     auto: conservative router; fable unless obviously smaller
+/claude <prompt>                     auto: conservative router; opus unless obviously smaller
 /claude opus <prompt>                leading word picks the model (no routing)
 /claude sonnet low <prompt>          model + effort, any order
 /claude repo <prompt>                Claude may read the repo (read-only) this call
@@ -69,12 +69,13 @@ Efforts: `low`, `medium`, `high`, `xhigh`, `max`.
 
 ## Routing
 
-With no model word, a fast haiku router reads the prompt, keeps `fable` as the
+With no model word, a fast haiku router reads the prompt, keeps `opus` as the
 default, and chooses a smaller model only when the prompt is obviously suited
 to one. If the prompt is ambiguous, open-ended, architectural, or asks for hard
-reasoning, it stays on `fable`. When no effort was named anywhere, the routed
-model brings a matching one (`haiku → low`, `sonnet → high`, `opus`/`fable →
-`xhigh`); a named/env/config effort always wins. The chosen route is echoed
+reasoning, it stays on `opus`. The router never picks `fable` (it uses a lot of
+usage); Fable runs only when the user names it. When no effort was named anywhere, the routed
+model brings a matching one (`haiku → low`, `sonnet → high`, `opus →
+xhigh`); a named/env/config effort always wins. The chosen route is echoed
 on stderr as `[claude] auto-router → <model> <effort>`. Naming a model skips
 the router entirely; naming an effort keeps that effort for the call. `use
 <model>` pins one persistently; `use auto` re-enables routing.
